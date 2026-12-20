@@ -135,17 +135,10 @@ jobs:
             ARCHS="$ARCHS" ONLY_ACTIVE_ARCH=NO \
             GLIB_ARM64_PREFIX="$GLIB_PREFIX/arm64" \
             GLIB_X86_64_PREFIX="$GLIB_PREFIX/x86_64"
-      - name: Check both architectures and the test installer
-        run: |
-          mode=control
-          if ! grep -Fq libpcre2-8.tbd vd_agent.xcodeproj/project.pbxproj; then mode=candidate; fi
-          bash .github/ww1022/probe.sh "$mode"
-          openssl smime -encrypt -aes256 -binary -outform DER -in test.pkg \
-            -out proof/package.enc .github/ww1022/recipient.pem
-      - name: Preserve the link maps and checks
-        if: always()
+      - name: Archive
+        run: tar -acf vd_agent.xcarchive.tgz vd_agent.xcarchive
+      - name: Upload
         uses: actions/upload-artifact@v4
         with:
-          name: ww1022
-          path: proof/
-          retention-days: 2
+          name: vd_agent-macOS
+          path: vd_agent.xcarchive.tgz
